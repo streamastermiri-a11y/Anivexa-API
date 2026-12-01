@@ -12,6 +12,8 @@ import kaaHandler                  from "./providers/kickassanime.js";
 import animedunyaHandler           from "./providers/animedunya.js";
 import animeonsenHandler           from "./providers/animeonsen.js";
 import anipmHandler                from "./providers/anipm.js";
+import animeheavenHandler          from "./providers/animeheaven.js";
+import mmaniHandler                from "./providers/mmani.js";
 import { getEpisodesResponse, getFilteredEpisodesResponse } from "./core/episode-cache.js";
 import { resolveProviders }         from "./core/episode-strategy.js";
 import { getAsync, setAsync, isFresh, mapTTL, WATCH_TTL, _CACHE_ENABLED } from "./core/smartcache.js";
@@ -251,6 +253,26 @@ export default {
       );
     }
 
+    m = path.match(/^\/watch\/animeheaven\/(\d+)\/(sub|dub)\/animeheaven-(\d+)\/?$/);
+    if (m) {
+      const [, id, audio, ep] = m;
+      return cachedWatch(
+        `watch:animeheaven:${id}:${audio}:${ep}`,
+        () => animeheavenHandler.fetch(request),
+        SIGNED_STREAM_WATCH_TTL
+      );
+    }
+
+    m = path.match(/^\/watch\/mmani\/(\d+)\/(sub|dub)\/mmani-(\d+)\/?$/);
+    if (m) {
+      const [, id, audio, ep] = m;
+      return cachedWatch(
+        `watch:mmani:${id}:${audio}:${ep}`,
+        () => mmaniHandler.fetch(request),
+        SIGNED_STREAM_WATCH_TTL
+      );
+    }
+
     if (path.startsWith("/watch/")) return json({ error: "Not found" }, 404);
 
     return json({
@@ -269,6 +291,8 @@ export default {
         "animedunya",
         "animeonsen",
         "anipm",
+        "animeheaven",
+        "mmani",
       ],
       routes: [
         "/map/:anilistId",
@@ -287,6 +311,8 @@ export default {
         "/watch/animedunya/:id/sub|dub/animedunya-:ep",
         "/watch/animeonsen/:id/sub|dub/animeonsen-:ep",
         "/watch/anipm/:id/sub|dub/anipm-:ep",
+        "/watch/animeheaven/:id/sub|dub/animeheaven-:ep",
+        "/watch/mmani/:id/sub|dub/mmani-:ep",
       ],
     });
   },
